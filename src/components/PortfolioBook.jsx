@@ -9,6 +9,21 @@ const CORNER_PREVIEW_SIZE = 28;
 const BOOK_CONTROL_SELECTOR = 'a, button, input, textarea, select, label, [contenteditable], [role="button"]';
 const MOBILE_BOOK_QUERY = '(max-width: 820px), (max-width: 1024px) and (max-height: 520px)';
 
+function turnBookPage(book, direction) {
+  if (!book) return;
+  const settings = book.getSettings();
+  const disableFlipByClick = settings.disableFlipByClick;
+  // PageFlip also applies its click-corner guard to flipPrev(), whose portrait
+  // coordinates are outside those corners. Explicit navigation must bypass it.
+  settings.disableFlipByClick = false;
+  try {
+    if (direction === 'previous') book.flipPrev();
+    else book.flipNext();
+  } finally {
+    settings.disableFlipByClick = disableFlipByClick;
+  }
+}
+
 function readBookLayout() {
   const mobile = window.matchMedia(MOBILE_BOOK_QUERY).matches;
   if (!mobile) return { mobile: false, width: 480, height: 650 };
@@ -276,8 +291,8 @@ export default function PortfolioBook() {
     if (physicalIndex !== -1) bookRef.current?.pageFlip()?.turnToPage(physicalIndex);
     setContentsOpen(false);
   }, []);
-  const previous = useCallback(() => bookRef.current?.pageFlip()?.flipPrev(), []);
-  const next = useCallback(() => bookRef.current?.pageFlip()?.flipNext(), []);
+  const previous = useCallback(() => turnBookPage(bookRef.current?.pageFlip(), 'previous'), []);
+  const next = useCallback(() => turnBookPage(bookRef.current?.pageFlip(), 'next'), []);
   const onFlip = useCallback((event) => {
     const index = event.data;
     // Inside covers belong to desktop spreads; phone readers go straight to the content.
@@ -415,8 +430,7 @@ export default function PortfolioBook() {
       const dy = Math.abs(touch.clientY - gesture.y);
       if (Math.abs(dx) < 48 || Math.abs(dx) < dy * 1.3) return;
       if (event.cancelable) event.preventDefault();
-      if (dx < 0) book.flipNext();
-      else book.flipPrev();
+      turnBookPage(book, dx < 0 ? 'next' : 'previous');
     };
     const onTouchCancel = () => { touchGesture = null; };
 
