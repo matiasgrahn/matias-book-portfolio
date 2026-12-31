@@ -1,6 +1,8 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import HTMLFlipBook from 'react-pageflip';
+import Diagnostics from './Diagnostics.jsx';
+import ModbusMonitor from './ModbusMonitor.jsx';
 import { ForwardBookPage } from './PageContent.jsx';
 import { archivedProjects, bookPages, chatDemos, pageCount, portfolioAssets, portfolioPages } from '../data/portfolio.js';
 
@@ -269,7 +271,7 @@ function Assistant({ onClose, onOpenDemo }) {
         <header><span className="assistant-orbit">✳</span><div><strong>Matias AI Assistant</strong><small>Portfolio field assistant</small></div><button type="button" onClick={onClose} aria-label="Close assistant">×</button></header>
         <div className="assistant-messages" ref={messagesRef} aria-live="polite">{messages.map((message, index) => <p className={`assistant-message ${message.role}`} key={`${message.role}-${index}`}>{message.text}</p>)}</div>
         <div className="assistant-prompts">{prompts.map(([key, label, shortLabel]) => <button type="button" key={key} aria-label={label} onClick={() => replyWithDemo(key)}><span className="assistant-prompt-full">{label}</span><span className="assistant-prompt-short" aria-hidden="true">{shortLabel}</span></button>)}</div>
-        <button className="assistant-demo-link" type="button" onClick={() => { onClose(); onOpenDemo('chatbot'); }}>View chatbot demo ↗</button>
+        <button className="assistant-demo-link" type="button" onClick={() => { onClose(); onOpenDemo(); }}>View chatbot demo ↗</button>
         <form className="assistant-input" onSubmit={send}><input aria-label="Ask about Matias" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask about Matias…" /><button disabled={busy} type="submit" aria-label="Send message">➤</button></form>
       </section>
     </div>
@@ -292,40 +294,10 @@ function CodeViewer({ onClose }) {
   return <Modal title="IT-diagnostiikka.ps1" onClose={onClose} className="code-modal"><p className="modal-intro">Windows automation for technical support usage.</p><pre><code>{code}</code></pre><button type="button" className="paper-action" onClick={copy}>{copied ? 'Copied ✓' : 'Copy code'}</button></Modal>;
 }
 
-function DemoViewer({ demo, onClose }) {
-  const demoAssets = {
-    powershell: ['PowerShell Automation Demo', portfolioAssets.powershellDemo],
-    'modbus-data': ['Modbus Data Demo', portfolioAssets.modbusDemo],
-    chatbot: ['Chatbot Demo', portfolioAssets.chatbotDemo],
-  };
-  const [title, image] = demoAssets[demo] || demoAssets.powershell;
-  return <Modal title={title} onClose={onClose} className="demo-modal"><img className="demo-image" src={image} alt={`${title} animated demonstration`} /><p className="modal-intro">A recorded demonstration from the original portfolio project.</p></Modal>;
-}
-
-function LiveMonitor({ onClose, kind }) {
-  const [status, setStatus] = useState('loading');
-  const [rows, setRows] = useState([]);
-  const [diagnostics, setDiagnostics] = useState(null);
-  React.useEffect(() => {
-    if (!localHost()) { setStatus('remote'); return; }
-    fetch(kind === 'status' ? 'http://localhost:3000/api/status' : 'http://localhost:3000/api/modbus')
-      .then((response) => { if (!response.ok) throw new Error('Live endpoint unavailable.'); return response.json(); })
-      .then((data) => {
-        if (kind === 'status') { setDiagnostics(data); setStatus('ready'); }
-        else { setRows(data); setStatus(data.length ? 'ready' : 'empty'); }
-      })
-      .catch(() => setStatus('offline'));
-  }, [kind]);
-  const values = rows.map((row) => Number(row.Lampotila) || 0);
-  const points = values.map((value, index) => `${values.length <= 1 ? 50 : 8 + (index / (values.length - 1)) * 84},${92 - Math.min(1, Math.max(0, value / 100)) * 78}`).join(' ');
-  const isStatus = kind === 'status';
-  return <Modal title={isStatus ? 'Device Live Mode' : 'Modbus Live Data'} onClose={onClose} className="live-modal">
-    {status === 'ready' && isStatus && <><p className="modal-intro">Latest system diagnostics returned by the local SQL-backed service.</p><div className="diagnostics-grid">{[['Updated', diagnostics?.ScanDate], ['Host', diagnostics?.ComputerName], ['Free disk', diagnostics?.Levytila ? `${diagnostics.Levytila} GB` : '—'], ['Disk trend', diagnostics?.Trendi], ['Windows updates', diagnostics?.Paivitykset]].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value || '—'}</strong></div>)}</div></>}
-    {status === 'ready' && !isStatus && <><p className="modal-intro">Temperature samples returned by the local SQL-backed service.</p><svg className="live-chart" viewBox="0 0 100 100" role="img" aria-label="Temperature readings chart"><path d="M8 10v82h86M8 72h86M8 51h86M8 31h86" /><polyline points={points} /></svg><p className="modal-intro">{rows.length} readings · latest temperature {values.at(-1)} °C</p></>}
-    {status === 'loading' && <p className="modal-intro">Connecting to the local portfolio service…</p>}
-    {status === 'remote' && <p className="modal-intro">Live SQL data is available only through the local Node.js backend. View the recorded Modbus demonstration on this static GitHub Pages site.</p>}
-    {status === 'offline' && <p className="modal-intro">The local backend is offline. Start it on port 3000 to load live Modbus data, or view the recorded demonstration.</p>}
-    {status === 'empty' && <p className="modal-intro">The local backend is online, but it returned no Modbus readings.</p>}
+function DemoViewer({ onClose }) {
+  return <Modal title="Chatbot Demo" onClose={onClose} className="demo-modal">
+    <img className="demo-image" src={portfolioAssets.chatbotDemo} alt="Chatbot Demo" />
+    <p className="modal-intro">A recorded demonstration from the original portfolio project.</p>
   </Modal>;
 }
 
@@ -516,7 +488,7 @@ export default function PortfolioBook() {
 
   React.useEffect(() => {
     const onKeyDown = (event) => {
-      if (modal?.type === 'archive') return;
+      if (['archive', 'modbus', 'status'].includes(modal?.type)) return;
       const target = event.target;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName) || target?.isContentEditable) return;
       if (event.key === 'ArrowLeft') previous();
@@ -582,9 +554,8 @@ export default function PortfolioBook() {
                   key={page.title}
                   page={page}
                   onOpenArchive={(event) => setModal({ type: 'archive', trigger: event.currentTarget })}
-                  onDemo={(demo) => setModal({ type: 'demo', demo })}
                   onCode={() => setModal({ type: 'code' })}
-                  onLive={(kind) => setModal({ type: 'live', kind })}
+                  onLive={(type) => setModal({ type })}
                   onOpenThesis={() => setModal({ type: 'thesis' })}
                 />
               ))}
@@ -598,11 +569,12 @@ export default function PortfolioBook() {
       </section>
       <div className="status-line"><span className="status-led" /> PORTFOLIO FIELD NOTES <i /> STATIC EDITION · 2026</div>
       {contentsOpen && <ContentsDrawer currentPage={activePageIndex} onSelect={turnTo} onClose={() => setContentsOpen(false)} />}
-      {assistantOpen && <Assistant onClose={() => setAssistantOpen(false)} onOpenDemo={(demo) => setModal({ type: 'demo', demo })} />}
+      {assistantOpen && <Assistant onClose={() => setAssistantOpen(false)} onOpenDemo={() => setModal({ type: 'demo' })} />}
       {modal?.type === 'archive' && <ProjectArchive trigger={modal.trigger} onClose={() => setModal(null)} />}
-      {modal?.type === 'demo' && <DemoViewer demo={modal.demo} onClose={() => setModal(null)} />}
+      {modal?.type === 'demo' && <DemoViewer onClose={() => setModal(null)} />}
       {modal?.type === 'code' && <CodeViewer onClose={() => setModal(null)} />}
-      {modal?.type === 'live' && <LiveMonitor kind={modal.kind} onClose={() => setModal(null)} />}
+      {modal?.type === 'status' && <Diagnostics local={localHost()} onClose={() => setModal(null)} />}
+      {modal?.type === 'modbus' && <ModbusMonitor local={localHost()} onClose={() => setModal(null)} />}
       {modal?.type === 'thesis' && <ThesisDialog onClose={() => setModal(null)} />}
     </main>
   );

@@ -172,21 +172,22 @@ function ThesisPage({ page, onOpenThesis }) {
   );
 }
 
-function ProjectPage({ page, onDemo, onCode, onLive }) {
+function ProjectPage({ page, onCode, onLive }) {
   return (
     <>
       <PaperHeading eyebrow={page.section}>{page.title}</PaperHeading>
       {page.projectTitle && <h3 className="featured-title">{page.projectTitle}</h3>}
       <div className="project-plate" aria-hidden="true">
-        <span className={`project-sketch sketch-${page.demo}`} />
+        <span className={`project-sketch sketch-${page.sketch}`} />
       </div>
       <p className="project-description">{page.description}</p>
       <div className="project-tags">{page.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
       <div className="project-actions">
         {page.link && <a className="paper-action" href={page.link} target="_blank" rel="noreferrer">View project <span>↗</span></a>}
         {page.code && <button className="paper-action" onClick={onCode} type="button">Read PowerShell script <span>⌘</span></button>}
-        {page.demo && <button className="paper-action" onClick={() => onDemo(page.demo)} type="button">View demo <span>▷</span></button>}
-        {page.live && <button className="paper-action paper-action-muted" onClick={() => onLive(page.live)} type="button">{page.live === 'status' ? 'Device live mode' : 'Live monitoring'} <span>↗</span></button>}
+        <button className="paper-action monitor-launch" onClick={() => onLive(page.live)} type="button">
+          {page.live === 'modbus' ? 'Open monitor' : 'Open diagnostics'} <span>↗</span>
+        </button>
       </div>
     </>
   );
@@ -297,7 +298,7 @@ function ClosingPage({ page }) {
   );
 }
 
-export default function PageContent({ page, onDemo, onCode, onLive, onOpenThesis, onOpenArchive }) {
+export default function PageContent({ page, onCode, onLive, onOpenThesis, onOpenArchive }) {
   switch (page.type) {
     case 'cover': return <CoverPage page={page} />;
     case 'endpaper': return <InsideCoverPage />;
@@ -305,7 +306,7 @@ export default function PageContent({ page, onDemo, onCode, onLive, onOpenThesis
     case 'profile': return <ProfilePage page={page} />;
     case 'skills': return <SkillsPage page={page} />;
     case 'thesis': return <ThesisPage page={page} onOpenThesis={onOpenThesis} />;
-    case 'project': return <ProjectPage page={page} onDemo={onDemo} onCode={onCode} onLive={onLive} />;
+    case 'project': return <ProjectPage page={page} onCode={onCode} onLive={onLive} />;
     case 'archive': return <ArchivePage onOpenArchive={onOpenArchive} />;
     case 'contact': return <ContactPage page={page} />;
     case 'documents': return <DocumentsPage page={page} />;
