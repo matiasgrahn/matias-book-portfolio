@@ -13,7 +13,52 @@ export const portfolioAssets = {
   cvEn: asset('documents/CV_MatiasGrahn_2026_EN.pdf'),
 };
 
-export const portfolioPages = [
+export const archivedProjects = [
+  {
+    sketch: 'cloud',
+    title: 'Hybrid Cloud Integration',
+    description: 'A technical showcase of bridging on-premises OT/IT data with Azure infrastructure via a secure P2S VPN tunnel.',
+    tags: ['Azure', 'Hybrid Cloud', 'Networking'],
+    link: 'https://github.com/matiasgrahn/Azure-Hybrid-Cloud-Integration-SQL-Data-Pipeline',
+  },
+  {
+    sketch: 'server',
+    title: 'Windows Server Lab',
+    description: 'Windows Server 2022 deployment, Active Directory administration, and Group Policy (GPO) configuration.',
+    tags: ['AD DS', 'Windows Server 2022', 'Networking'],
+    link: 'https://github.com/matiasgrahn/AD-DS-Lab',
+  },
+  {
+    sketch: 'identity',
+    title: 'Microsoft Entra ID Administration',
+    description: 'Managing cloud-based identity and access solutions using Microsoft Entra ID. Expertise includes user management, group policies, and securing cloud environments with modern identity governance.',
+    tags: ['Microsoft Entra ID', 'IAM', 'Cloud Admin'],
+    link: 'https://github.com/matiasgrahn/Azure-Cloud-Identity-management-lab',
+  },
+  {
+    sketch: 'vault',
+    title: 'C++ Crypt Vault',
+    description: 'A Dear ImGui-based graphical user interface and bit-level file encryption project.',
+    tags: ['C++', 'UI', 'Security'],
+    link: 'https://github.com/matiasgrahn/MG---Crypt---Vault',
+  },
+  {
+    sketch: 'timer',
+    title: 'Tabata Styled Mobile Application',
+    description: 'A modern Android training application built with Jetpack Compose. The project emphasizes a seamless user experience (UX) and high-level technical polish.',
+    tags: ['Android Development', 'Jetpack Compose', 'UI/UX'],
+    link: 'https://github.com/matiasgrahn/Tabata-Timer-Android',
+  },
+  {
+    sketch: 'book',
+    title: 'Professional Portfolio',
+    description: 'My goal is to keep this portfolio as a living document of my skills and to practically explore how different components and interfaces can be seamlessly integrated to work together.',
+    tags: ['HTML', 'CSS', 'JavaScript', 'React'],
+    link: 'https://github.com/matiasgrahn/matiasgrahn.github.io',
+  },
+];
+
+const pages = [
   {
     type: 'cover',
     kicker: 'FIELD NOTES / 2026',
@@ -24,7 +69,6 @@ export const portfolioPages = [
   },
   {
     type: 'about',
-    section: '01 / 16',
     title: 'About Me',
     paragraphs: [
       'Welcome to my profile! I have graduated from Vaasa University of Applied Sciences with a bachelor’s degree in Information Technology.',
@@ -39,7 +83,6 @@ export const portfolioPages = [
   },
   {
     type: 'profile',
-    section: '02 / 16',
     title: 'Technical Profile',
     lead: 'Fresh IT Engineer | Multi-skilled Tech Enthusiast',
     paragraphs: [
@@ -51,7 +94,6 @@ export const portfolioPages = [
   },
   {
     type: 'skills',
-    section: '03 / 16',
     title: 'Skills & Expertise',
     skills: [
       { icon: '⌘', title: 'IT Knowledge', text: 'Troubleshooting, hardware, networking, and cybersecurity.' },
@@ -62,7 +104,6 @@ export const portfolioPages = [
   },
   {
     type: 'thesis',
-    section: '04 / 16',
     title: 'Cybersecurity in Embedded Systems',
     subtitle: 'Thesis (2026)  •  Case study of industrial protocols: Modbus & CAN-bus',
     paragraphs: [
@@ -75,38 +116,8 @@ export const portfolioPages = [
   },
   {
     type: 'project',
-    section: '05 / 16',
-    number: 'PROJECT 01',
-    title: 'PowerShell Diagnostics',
-    description: 'A PowerShell-based tool designed to assist IT support by automating diagnostic tasks. It retrieves system uptime, update status, and network connectivity details in a single execution.',
-    tags: ['PowerShell', 'Automation', 'IT support'],
-    code: true,
-    demo: 'powershell',
-    live: 'status',
-  },
-  {
-    type: 'project',
-    section: '06 / 16',
-    number: 'PROJECT 02',
-    title: 'Windows Server Lab',
-    description: 'Windows Server 2022 deployment, Active Directory administration, and Group Policy (GPO) configuration.',
-    tags: ['AD DS', 'Windows Server 2022', 'Networking'],
-    link: 'https://github.com/matiasgrahn/AD-DS-Lab',
-  },
-  {
-    type: 'project',
-    section: '07 / 16',
-    number: 'PROJECT 03',
-    title: 'C++ Crypt Vault',
-    description: 'A Dear ImGui-based graphical user interface and bit-level file encryption project.',
-    tags: ['C++', 'UI', 'Security'],
-    link: 'https://github.com/matiasgrahn/MG---Crypt---Vault',
-  },
-  {
-    type: 'project',
-    section: '08 / 16',
-    number: 'PROJECT 04',
-    title: 'Industrial Data Collector & Visualizer',
+    title: 'Projects',
+    projectTitle: 'Industrial Data Collector & Visualizer',
     description: 'A Python-based solution developed for harvesting and visualizing real-time industrial data.',
     tags: ['Python', 'Modbus', 'Industry'],
     link: 'https://github.com/matiasgrahn/modbus-logger-python',
@@ -115,43 +126,16 @@ export const portfolioPages = [
   },
   {
     type: 'project',
-    section: '09 / 16',
-    number: 'PROJECT 05',
-    title: 'Microsoft Entra ID Administration',
-    description: 'Managing cloud-based identity and access solutions using Microsoft Entra ID. Expertise includes user management, group policies, and securing cloud environments with modern identity governance.',
-    tags: ['Microsoft Entra ID', 'IAM', 'Cloud Admin'],
-    link: 'https://github.com/matiasgrahn/Azure-Cloud-Identity-management-lab',
+    title: 'PowerShell Diagnostics',
+    description: 'A PowerShell-based tool designed to assist IT support by automating diagnostic tasks. It retrieves system uptime, update status, and network connectivity details in a single execution.',
+    tags: ['PowerShell', 'Automation', 'IT support'],
+    code: true,
+    demo: 'powershell',
+    live: 'status',
   },
-  {
-    type: 'project',
-    section: '10 / 16',
-    number: 'PROJECT 06',
-    title: 'Tabata Styled Mobile Application',
-    description: 'A modern Android training application built with Jetpack Compose. The project emphasizes a seamless user experience (UX) and high-level technical polish.',
-    tags: ['Android Development', 'Jetpack Compose', 'UI/UX'],
-    link: 'https://github.com/matiasgrahn/Tabata-Timer-Android',
-  },
-  {
-    type: 'project',
-    section: '11 / 16',
-    number: 'PROJECT 07',
-    title: 'Hybrid Cloud Integration',
-    description: 'A technical showcase of bridging on-premises OT/IT data with Azure infrastructure via a secure P2S VPN tunnel.',
-    tags: ['Azure', 'Hybrid Cloud', 'Networking'],
-    link: 'https://github.com/matiasgrahn/Azure-Hybrid-Cloud-Integration-SQL-Data-Pipeline',
-  },
-  {
-    type: 'project',
-    section: '12 / 16',
-    number: 'PROJECT 08',
-    title: 'Professional Portfolio',
-    description: 'My goal is to keep this portfolio as a living document of my skills and to practically explore how different components and interfaces can be seamlessly integrated to work together.',
-    tags: ['HTML', 'CSS', 'JavaScript', 'React'],
-    link: 'https://github.com/matiasgrahn/matiasgrahn.github.io',
-  },
+  { type: 'archive', title: 'Project Archive' },
   {
     type: 'contact',
-    section: '13 / 16',
     title: 'Get in Contact',
     description: 'Do you have any questions about my thesis, or would you like to discuss potential career opportunities?',
     email: 'matiasgrahn@hotmail.com',
@@ -159,7 +143,6 @@ export const portfolioPages = [
   },
   {
     type: 'documents',
-    section: '14 / 16',
     title: 'Documents & Connections',
     location: 'Helsinki, Finland',
     links: [
@@ -173,19 +156,24 @@ export const portfolioPages = [
   },
   {
     type: 'closing',
-    section: '15 / 16',
     title: 'Build what matters.',
     subtitle: 'MATIAS GRAHN  •  IT ENGINEER  •  HELSINKI, FINLAND',
   },
 ];
 
-// Unnumbered inside covers keep the existing content and navigation numbering intact.
+// The front cover is unnumbered. The back cover closes the numbered sequence.
+export const pageCount = pages.length - 1;
+export const portfolioPages = pages.map((page, index) => ({
+  ...page,
+  folio: index ? String(index).padStart(2, '0') : 'MG',
+  section: index ? `${String(index).padStart(2, '0')} / ${pageCount}` : '',
+}));
+
+// Documents now occupy the inside back cover opposite the contact form.
 export const bookPages = [
   portfolioPages[0],
   { type: 'endpaper', side: 'front', title: 'Inside front cover' },
-  ...portfolioPages.slice(1, -1),
-  { type: 'endpaper', side: 'back', title: 'Inside back cover' },
-  portfolioPages.at(-1),
+  ...portfolioPages.slice(1),
 ];
 
 export const chatDemos = {

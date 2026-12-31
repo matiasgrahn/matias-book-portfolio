@@ -2,7 +2,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import HTMLFlipBook from 'react-pageflip';
 import { ForwardBookPage } from './PageContent.jsx';
-import { bookPages, chatDemos, portfolioAssets, portfolioPages } from '../data/portfolio.js';
+import { archivedProjects, bookPages, chatDemos, pageCount, portfolioAssets, portfolioPages } from '../data/portfolio.js';
 
 const localHost = () => ['localhost', '127.0.0.1'].includes(window.location.hostname);
 const CORNER_PREVIEW_SIZE = 28;
@@ -59,11 +59,11 @@ function ThumbnailRail({ currentPage, onSelect }) {
     <aside className="thumbnail-rail" aria-label="Page previews">
       <div className="thumbnail-track">
         {portfolioPages.map((page, index) => (
-          <button className={`thumbnail-card ${currentPage === index ? 'active' : ''}`} key={`${page.title}-${index}`} onClick={() => onSelect(index)} type="button" aria-label={`Go to page ${index + 1}: ${page.title}`}>
+          <button className={`thumbnail-card ${currentPage === index ? 'active' : ''}`} key={`${page.title}-${index}`} onClick={() => onSelect(index)} type="button" aria-label={index ? `Go to page ${index}: ${page.title}` : 'Front cover'}>
             <span className={`thumbnail-preview thumbnail-${page.type}`}>
-              {page.type === 'cover' ? <b>MG</b> : <><i>{String(index + 1).padStart(2, '0')}</i><strong>{page.title}</strong><em /></>}
+              {page.type === 'cover' ? <b>MG</b> : <><i>{page.folio}</i><strong>{page.title}</strong><em /></>}
             </span>
-            <span className="thumbnail-number">{String(index + 1).padStart(2, '0')}</span>
+            <span className="thumbnail-number">{page.folio}</span>
           </button>
         ))}
       </div>
@@ -81,7 +81,7 @@ function ContentsDrawer({ onSelect, onClose, currentPage }) {
           {portfolioPages.map((page, index) => (
             <li key={`${page.title}-${index}`}>
               <button type="button" className={currentPage === index ? 'current' : ''} onClick={() => onSelect(index)}>
-                <span>{String(index + 1).padStart(2, '0')}</span><strong>{page.title}</strong><i>↗</i>
+                <span>{page.folio}</span><strong>{page.title}</strong><i>↗</i>
               </button>
             </li>
           ))}
@@ -99,12 +99,71 @@ function PageControls({ currentPage, onPrevious, onNext, onAssistant }) {
       <footer className="book-controls">
         <div className="page-pager">
           <button type="button" aria-label="Previous page" onClick={onPrevious}>‹</button>
-          <span>{currentPage + 1} <i>/</i> {portfolioPages.length}</span>
+          <span>{currentPage ? <>{currentPage} <i>/</i> {pageCount}</> : 'Cover'}</span>
           <button type="button" aria-label="Next page" onClick={onNext}>›</button>
         </div>
         <button className="assistant-fab" type="button" onClick={onAssistant} aria-label="Open Matias AI assistant"><span aria-hidden="true">✳</span><small>ASK MATIAS</small></button>
       </footer>
     </>
+  );
+}
+
+function ProjectArchive({ trigger, onClose }) {
+  const dialogRef = useRef(null);
+  const animationRef = useRef(null);
+
+  React.useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const from = trigger.getBoundingClientRect();
+      const to = dialog.getBoundingClientRect();
+      const dx = from.left + from.width / 2 - to.left - to.width / 2;
+      const dy = from.top + from.height / 2 - to.top - to.height / 2;
+      animationRef.current = dialog.animate([
+        { transform: `translate(${dx}px, ${dy}px) rotate(-3deg) scale(${from.width / to.width}, ${from.height / to.height})` },
+        { transform: 'none' },
+      ], { duration: 330, easing: 'ease-out' });
+    }
+    return () => {
+      animationRef.current?.cancel();
+      dialog.close();
+      trigger.focus({ preventScroll: true });
+    };
+  }, [trigger]);
+
+  function dismiss() {
+    const animation = animationRef.current;
+    if (!animation) return onClose();
+    if (animation.playbackRate < 0) return;
+    animation.onfinish = onClose;
+    animation.reverse();
+  }
+
+  return (
+    <dialog className="archive-dialog" ref={dialogRef} aria-labelledby="archive-title"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') { event.preventDefault(); dismiss(); }
+      }}
+      onCancel={(event) => { event.preventDefault(); dismiss(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
+      <div className="archive-panel">
+        <header>
+          <h2 id="archive-title">Project Archive</h2>
+          <button type="button" aria-label="Close archive" onClick={dismiss}>×</button>
+        </header>
+        <div className="archive-cards">
+          {archivedProjects.map((project, index) => (
+            <a key={project.link} href={project.link} target="_blank" rel="noreferrer"
+              className="archive-card" style={{ '--order': index }}>
+              <span className={`project-sketch sketch-${project.sketch}`} aria-hidden="true" />
+              <span className="archive-copy"><strong>{project.title}</strong>{project.description}</span>
+              <span className="archive-link">GitHub ↗</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </dialog>
   );
 }
 
@@ -457,6 +516,7 @@ export default function PortfolioBook() {
 
   React.useEffect(() => {
     const onKeyDown = (event) => {
+      if (modal?.type === 'archive') return;
       const target = event.target;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName) || target?.isContentEditable) return;
       if (event.key === 'ArrowLeft') previous();
@@ -465,7 +525,7 @@ export default function PortfolioBook() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [next, previous]);
+  }, [next, previous, modal]);
 
   const isFrontCover = currentPage === 0;
   const isBackCover = currentPage === bookPages.length - 1;
@@ -473,7 +533,6 @@ export default function PortfolioBook() {
   const rightPage = orientation === 'landscape' && !isClosed ? bookPages[currentPage + 1] : null;
   const visiblePage = rightPage && rightPage.type !== 'endpaper' ? rightPage : bookPages[currentPage];
   const activePageIndex = Math.max(0, portfolioPages.indexOf(visiblePage));
-  const pageNumber = activePageIndex + 1;
   const currentLabel = isFrontCover ? 'Front cover' : portfolioPages[activePageIndex]?.title || 'Portfolio';
   const coverPosition = orientation === 'landscape' && isClosed && flipState !== 'flipping'
     ? (isFrontCover ? 'is-front-cover' : 'is-back-cover')
@@ -488,7 +547,7 @@ export default function PortfolioBook() {
         <p className="mobile-reading-hint">Swipe to turn · Scroll to read</p>
         <div className={`book-surround ${isClosed ? 'is-closed' : ''} ${coverPosition}`} style={layout.mobile ? { '--mobile-page-height': `${layout.height}px` } : undefined}>
           <div className="book-object-shadow" aria-hidden="true" />
-          <div className="book-spread" aria-label={`Portfolio book, current page ${pageNumber} of ${portfolioPages.length}`}>
+          <div className="book-spread" aria-label={isFrontCover ? 'Portfolio book, front cover' : `Portfolio book, current page ${activePageIndex} of ${pageCount}`}>
             <HTMLFlipBook
               ref={bookRef}
               width={layout.width}
@@ -522,7 +581,7 @@ export default function PortfolioBook() {
                 <ForwardBookPage
                   key={page.title}
                   page={page}
-                  index={portfolioPages.indexOf(page)}
+                  onOpenArchive={(event) => setModal({ type: 'archive', trigger: event.currentTarget })}
                   onDemo={(demo) => setModal({ type: 'demo', demo })}
                   onCode={() => setModal({ type: 'code' })}
                   onLive={(kind) => setModal({ type: 'live', kind })}
@@ -535,11 +594,12 @@ export default function PortfolioBook() {
           <div className="current-note"><span className="current-note-pin" />NOW OPEN <strong>{currentLabel}</strong></div>
         </div>
         <ThumbnailRail currentPage={activePageIndex} onSelect={turnTo} />
-        <PageControls currentPage={pageNumber - 1} onPrevious={previous} onNext={next} onAssistant={() => setAssistantOpen(true)} />
+        <PageControls currentPage={activePageIndex} onPrevious={previous} onNext={next} onAssistant={() => setAssistantOpen(true)} />
       </section>
       <div className="status-line"><span className="status-led" /> PORTFOLIO FIELD NOTES <i /> STATIC EDITION · 2026</div>
       {contentsOpen && <ContentsDrawer currentPage={activePageIndex} onSelect={turnTo} onClose={() => setContentsOpen(false)} />}
       {assistantOpen && <Assistant onClose={() => setAssistantOpen(false)} onOpenDemo={(demo) => setModal({ type: 'demo', demo })} />}
+      {modal?.type === 'archive' && <ProjectArchive trigger={modal.trigger} onClose={() => setModal(null)} />}
       {modal?.type === 'demo' && <DemoViewer demo={modal.demo} onClose={() => setModal(null)} />}
       {modal?.type === 'code' && <CodeViewer onClose={() => setModal(null)} />}
       {modal?.type === 'live' && <LiveMonitor kind={modal.kind} onClose={() => setModal(null)} />}

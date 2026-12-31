@@ -1,5 +1,5 @@
 import React from 'react';
-import { portfolioAssets } from '../data/portfolio.js';
+import { archivedProjects, pageCount, portfolioAssets } from '../data/portfolio.js';
 
 function PaperHeading({ children, eyebrow }) {
   return (
@@ -176,13 +176,9 @@ function ProjectPage({ page, onDemo, onCode, onLive }) {
   return (
     <>
       <PaperHeading eyebrow={page.section}>{page.title}</PaperHeading>
-      <div className="project-number">{page.number}</div>
-      <div className="project-diagram" aria-hidden="true">
-        <span className="diagram-node">{page.tags[0]}</span>
-        <span className="diagram-line" />
-        <span className="diagram-node diagram-node-center">SYSTEM<br />INTEGRATION</span>
-        <span className="diagram-line" />
-        <span className="diagram-node">{page.tags[1] || 'IT'}</span>
+      {page.projectTitle && <h3 className="featured-title">{page.projectTitle}</h3>}
+      <div className="project-plate" aria-hidden="true">
+        <span className={`project-sketch sketch-${page.demo}`} />
       </div>
       <p className="project-description">{page.description}</p>
       <div className="project-tags">{page.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
@@ -192,7 +188,24 @@ function ProjectPage({ page, onDemo, onCode, onLive }) {
         {page.demo && <button className="paper-action" onClick={() => onDemo(page.demo)} type="button">View demo <span>▷</span></button>}
         {page.live && <button className="paper-action paper-action-muted" onClick={() => onLive(page.live)} type="button">{page.live === 'status' ? 'Device live mode' : 'Live monitoring'} <span>↗</span></button>}
       </div>
-      <p className="margin-note">PROJECT ARCHIVE · {page.number}</p>
+    </>
+  );
+}
+
+function ArchivePage({ onOpenArchive }) {
+  return (
+    <>
+      <svg className="archive-traces" viewBox="0 0 174 104" aria-hidden="true">
+        <path d="M170 5l-33 33h-30M170 21l-33 33H83L53 84H13M170 38l-33 33H94L70 95" />
+        <circle cx="107" cy="38" r="3" /><circle cx="13" cy="84" r="3" /><circle cx="70" cy="95" r="3" />
+      </svg>
+      <button type="button" className="archive-folder" aria-haspopup="dialog" onClick={onOpenArchive}>
+        <span className="folder-label">
+          <strong>Project Archive</strong>
+          <span>{archivedProjects.length} additional projects</span>
+          <span className="folder-action">Open archive ↗</span>
+        </span>
+      </button>
     </>
   );
 }
@@ -250,6 +263,7 @@ function DocumentsPage({ page }) {
   return (
     <>
       <PaperHeading eyebrow={page.section}>{page.title}</PaperHeading>
+      <InsideCoverPage />
       <div className="document-stack">
         {page.links.map((item, index) => (
           <a className="document-card" href={item.file} target="_blank" rel="noreferrer" key={item.label}>
@@ -283,7 +297,7 @@ function ClosingPage({ page }) {
   );
 }
 
-export default function PageContent({ page, onDemo, onCode, onLive, onOpenThesis }) {
+export default function PageContent({ page, onDemo, onCode, onLive, onOpenThesis, onOpenArchive }) {
   switch (page.type) {
     case 'cover': return <CoverPage page={page} />;
     case 'endpaper': return <InsideCoverPage />;
@@ -292,6 +306,7 @@ export default function PageContent({ page, onDemo, onCode, onLive, onOpenThesis
     case 'skills': return <SkillsPage page={page} />;
     case 'thesis': return <ThesisPage page={page} onOpenThesis={onOpenThesis} />;
     case 'project': return <ProjectPage page={page} onDemo={onDemo} onCode={onCode} onLive={onLive} />;
+    case 'archive': return <ArchivePage onOpenArchive={onOpenArchive} />;
     case 'contact': return <ContactPage page={page} />;
     case 'documents': return <DocumentsPage page={page} />;
     case 'closing': return <ClosingPage page={page} />;
@@ -299,14 +314,14 @@ export default function PageContent({ page, onDemo, onCode, onLive, onOpenThesis
   }
 }
 
-export function BookPage({ page, index, ...handlers }, ref) {
+export function BookPage({ page, ...handlers }, ref) {
   const isCover = page.type === 'cover' || page.type === 'closing';
   const isEndpaper = page.type === 'endpaper';
   return (
     <div className={`book-page ${isCover ? 'book-page-cover' : ''} page-${page.type}`} ref={ref} data-density={isCover || isEndpaper ? 'hard' : 'soft'}>
       <div className="page-paper">
         <PageContent page={page} {...handlers} />
-        {!isCover && !isEndpaper && <span className="page-index">{String(index).padStart(2, '0')}<i>/</i>16</span>}
+        {!isCover && !isEndpaper && <span className="page-index">{page.folio}<i>/</i>{pageCount}</span>}
       </div>
     </div>
   );
